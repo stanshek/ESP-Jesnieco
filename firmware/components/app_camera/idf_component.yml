@@ -1,0 +1,4 @@
+dependencies:
+  idf: ">=6.2"
+  mosaico_module_camera:
+    path: "../../../../submodule/esp-mosaico-bsp/components/mosaico_module_camera"

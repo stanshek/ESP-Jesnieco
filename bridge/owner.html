@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#081417">
+<title>Hermes · 电脑权限</title>
+<style nonce="__NONCE__">
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--mint:#8cf2ce;--line:#294245;--soft:#a8c1c1;--warn:#ffd099;--dim:#7e9b9d}
+body{margin:0;background:#081417;color:#eef8f7;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{width:min(100% - 36px,580px);margin:auto;padding:calc(26px + env(safe-area-inset-top)) 0 calc(32px + env(safe-area-inset-bottom))}
+header,.row,.actions,.brand,.link{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+header{margin-bottom:23px}
+.brand{font-size:24px;font-weight:700;letter-spacing:-.6px}
+.brand i{display:block;width:34px;height:25px;background:var(--mint);clip-path:polygon(0 38%,9% 38%,9% 62%,0 62%,0 38%,23% 38%,23% 17%,32% 17%,32% 83%,23% 83%,23% 38%,45% 38%,45% 0,55% 0,55% 100%,45% 100%,45% 38%,68% 38%,68% 17%,77% 17%,77% 83%,68% 83%,68% 38%,91% 38%,100% 38%,100% 62%,91% 62%,91% 38%)}
+.link{color:var(--soft);font-size:14px;gap:8px}
+.link::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dim)}
+[data-live="yes"]::before{background:var(--mint)}
+[data-live="no"]::before{background:var(--warn)}
+section{background:#102326;border-radius:22px;border:1px solid var(--line);padding:23px}
+h1,h2,p,pre{margin:0}
+h1{font-size:25px;letter-spacing:-.4px;line-height:1.35}
+h2{font-size:19px}
+p{color:var(--soft);font-size:15px;overflow-wrap:anywhere}
+#explain{margin:12px 0 19px}
+button{font:inherit;border-radius:13px;padding:12px 14px;border:1px solid #496164;color:#e3eeee;background:transparent;font-weight:600;cursor:pointer;min-height:48px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--warn);outline-offset:3px}
+button:not(:disabled):active{filter:brightness(.8)}
+button:disabled{opacity:.45;cursor:default}
+.primary{color:#05241e;background:var(--mint);border-color:var(--mint)}
+#toggle{width:100%}
+#expires{flex-shrink:0;font:600 17px/1.4 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#review{margin-top:15px}
+#review h2,#expires{color:var(--warn)}
+#review dl{margin:17px 0 22px}
+dt{font-size:13px;color:var(--soft);margin:14px 0 4px}
+dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap;unicode-bidi:plaintext}
+#name,pre{font:15px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#e2f8f3}
+pre{border:1px solid #294547;border-radius:12px;background:#09191b;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;unicode-bidi:plaintext;tab-size:2}
+.actions button{flex:1}
+.actions .primary{flex:1.4}
+#activity{margin-top:20px}
+#activity p{margin-top:6px}
+footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;color:var(--dim);font-size:13px}
+#refresh{font-size:14px;min-height:44px;border:none;padding:6px;color:var(--mint);white-space:nowrap}
+@media(min-width:680px){main{padding-top:8vh}section{padding:28px}h1{font-size:28px}}
+@media(max-width:370px){main{width:calc(100% - 26px)}section{padding:17px}h1{font-size:21px}button{padding:11px 8px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><i aria-hidden="true"></i>Hermes</div><span id="link" class="link" role="status">Bridge</span></header>
+<section aria-labelledby="heading">
+  <h1 id="heading">正在检查权限</h1>
+  <p id="explain">正在连接 Bridge…</p>
+  <button type="button" id="toggle" hidden disabled></button>
+  <noscript>请启用 JavaScript 后刷新页面。</noscript>
+</section>
+<section id="review" aria-labelledby="reviewTitle" hidden>
+  <div class="row"><h2 id="reviewTitle">请确认这项操作</h2><span id="expires"></span></div>
+  <dl>
+    <dt>你说的话</dt><dd id="question"></dd>
+    <dt>要调用的工具</dt><dd id="name"></dd>
+    <dt>完整参数</dt><dd><pre id="args" dir="ltr"></pre></dd>
+  </dl>
+  <div class="actions" id="actions"></div>
+</section>
+<section id="activity" aria-live="polite" hidden>
+  <h2 id="activityTitle"></h2>
+  <p id="outcome"></p>
+  <p>平时可关闭本页，权限会保留。需要确认时再打开，没有推送通知。</p>
+</section>
+<footer><span id="note"></span><button id="refresh" type="button">刷新状态</button></footer>
+</main>
+<script nonce="__NONCE__">
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  let state = null, until = 0, expires = 0, shown = '', readyAt = 0;
+  let running = false, needsRefresh = false, epoch = 0, poll = 0;
+  const used = new Set();
+  const remaining = deadline => Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  const fingerprint = p => JSON.stringify([p.id,p.name,p.question,p.arguments]);
+  const permissions = '查看系统状态、技能说明，以及搜索常用目录内的文本、PDF 和 Word 正文，无需确认。拿到设备的人也能查询个人记忆和文件。公开网页和搜索由 Tavily 处理。写入、常规终端命令、桌面操作、敏感查询及联网后读取本机资料仍需确认。';
+
+  function clearReview() {
+    shown = '';
+    $('review').hidden = true;
+    $('actions').replaceChildren();
+    for (const field of ['name','question','args','expires']) $(field).textContent = '';
+  }
+  function reset(title,hint,live='') {
+    state = null;
+    clearTimeout(poll);
+    clearReview();
+    $('heading').textContent = title;
+    $('explain').textContent = hint;
+    $('toggle').hidden = $('activity').hidden = true;
+    $('outcome').textContent = $('note').textContent = '';
+    $('link').dataset.live = live;
+    $('link').textContent = live === 'no' ? '连接中断' : 'Bridge';
+  }
+  function valid(p) {
+    return p && typeof p.id === 'string' && p.id.length > 0 &&
+      typeof p.question === 'string' && typeof p.name === 'string' && p.name &&
+      typeof p.arguments === 'string' && Number.isFinite(p.seconds) && p.seconds > 0;
+  }
+  function canChoose() {
+    return !document.hidden && state?.unlocked && remaining(until)>0 && remaining(expires)>0 &&
+      valid(state.pending) && shown === fingerprint(state.pending) && !used.has(state.pending.id);
+  }
+  function updateControls() {
+    $('refresh').disabled = running;
+    $('toggle').disabled = running || !state || document.hidden;
+    const safe = !running && canChoose();
+    for (const b of $('actions').children) {
+      b.disabled = !safe || (b.classList.contains('primary') && Date.now() < readyAt);
+    }
+  }
+  function review(p) {
+    if (shown === fingerprint(p)) return;
+    clearReview();
+    const key = shown = fingerprint(p);
+    readyAt = Date.now()+700;
+    $('question').textContent = p.question;
+    $('name').textContent = p.name;
+    $('args').textContent = p.arguments;
+    for (const action of ['deny','approve']) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.disabled = true;
+      b.textContent = action==='approve' ? '允许这一次' : '拒绝';
+      if (action === 'approve') b.className = 'primary';
+      b.onclick = () => {
+        if (!running && !b.disabled && shown === key && canChoose()) run(action,p.id);
+      };
+      $('actions').append(b);
+    }
+    $('review').hidden = false;
+  }
+  function display(s,started) {
+    if (s?.mode !== 'daily-v1' || typeof s.unlocked !== 'boolean' || !Number.isFinite(s.seconds) ||
+        (s.pending != null && !valid(s.pending) && s.pending.seconds !== 0)) throw new Error();
+    until = started + s.seconds*1000;
+    expires = started + (s.pending?.seconds || 0)*1000;
+    const open = s.unlocked && remaining(until)>0;
+    if (s.unlocked && !open) throw new Error();
+    state = s;
+    $('link').dataset.live = 'yes';
+    $('link').textContent = 'Bridge';
+    const pending = open && valid(s.pending) && remaining(expires)>0 && !used.has(s.pending.id);
+    $('heading').textContent = open ? '日常使用中' : '电脑权限已锁定';
+    $('explain').textContent = pending ? '请核对下方操作和完整参数。若与要求不符，请拒绝。超时会自动拒绝。'
+      : open ? permissions : '目前仅可普通问答。恢复日常使用后，' + permissions;
+    $('toggle').hidden = false;
+    $('toggle').className = open ? '' : 'primary';
+    $('toggle').textContent = open ? '立即锁定' : '恢复日常使用';
+    const end = new Date(until);
+    $('note').textContent = '配对有效期 30 天' + (open ? ' · ' + (end.getMonth()+1) + ' 月 ' + end.getDate() + ' 日到期' : '');
+    if (pending) review(s.pending);
+    else clearReview();
+    $('activity').hidden = !open || pending;
+    $('activityTitle').textContent = s.busy ? '正在处理' : '已就绪';
+    $('outcome').textContent = s.outcome || (s.busy ? '请稍候，新的确认请求会显示在这里。' : '按住设备顶部 AI 键说话。设备离手前请锁定电脑权限。');
+    count();
+  }
+
+  async function post(payload) {
+    const c = new AbortController();
+    const timeout = setTimeout(()=>c.abort(),15000);
+    try {
+      const r = await fetch('/owner', {
+        method:'POST', mode:'same-origin', credentials:'same-origin', cache:'no-store',
+        redirect:'error', referrerPolicy:'same-origin', signal:c.signal,
+        headers:{'Content-Type':'application/json','X-Hermes-Owner':'1'}, body:JSON.stringify(payload)
+      });
+      if (r.status !== 200) throw r.status;
+      if (payload.action === 'state') return await r.json();
+    } finally { clearTimeout(timeout); }
+  }
+  async function run(action='state',value) {
+    if (running || (document.hidden && action !== 'pair')) return;
+    clearTimeout(poll);
+    const current = epoch;
+    running = true;
+    updateControls();
+    try {
+      if (action !== 'state') {
+        if (action === 'approve' || action === 'deny') {
+          if (!canChoose() || state.pending.id !== value) return;
+          const key = shown;
+          // Re-check the specific item before sending a one-time decision.
+          const fresh = await post({action:'state'});
+          if (current !== epoch || !canChoose() || fresh.mode !== 'daily-v1' ||
+              fresh.unlocked !== true || !Number.isFinite(fresh.seconds) || fresh.seconds <= 0 ||
+              !valid(fresh.pending) || key !== fingerprint(fresh.pending)) {
+            needsRefresh = true;
+            return;
+          }
+          used.add(value);
+          clearReview();
+        }
+        await post(action === 'pair' ? {action,ticket:value} : value ? {action,id:value} : {action});
+        value = null;
+      }
+      if (current !== epoch || document.hidden) return;
+      const at = Date.now();
+      const next = await post({action:'state'});
+      if (current === epoch && !document.hidden) display(next,at);
+    } catch (status) {
+      if (current !== epoch || document.hidden) return;
+      if (status === 401) reset('此浏览器尚未配对','请在 Bridge 上获取新的配对链接，在这台设备的浏览器中打开。配对有效期为 30 天，配对后默认开启日常使用。');
+      else if (typeof status === 'number') reset('状态已变化','本次操作未能确认。请刷新状态，核对最新请求。','no');
+      else reset('暂时连不上','请检查网络并刷新状态。连接恢复前无法确认操作。','no');
+    } finally {
+      running = false;
+      updateControls();
+      if (!document.hidden && (needsRefresh || current !== epoch)) {
+        needsRefresh = false;
+        run();
+      } else if (!document.hidden && state?.unlocked) poll = setTimeout(()=>run(),2000);
+    }
+  }
+  function count() {
+    if (document.hidden || !state?.unlocked) return;
+    const left = remaining(until);
+    if (shown) $('expires').textContent = Math.min(left,remaining(expires))+' 秒';
+    if (!left || (shown && !remaining(expires))) {
+      reset('正在更新权限','本次配对或确认已到期，正在检查最新状态。');
+      if (!running) run();
+    }
+    updateControls();
+  }
+  $('toggle').onclick = () => { if (!running && state) run(state.unlocked ? 'lock' : 'resume'); };
+  $('refresh').onclick = () => run();
+  function hide() {
+    epoch++;
+    reset('正在检查权限','正在重新连接 Bridge…');
+    updateControls();
+  }
+  function resume() {
+    if (document.hidden) return;
+    if (running) needsRefresh = true;
+    else run();
+  }
+  document.addEventListener('visibilitychange',()=>document.hidden ? hide() : resume());
+  window.addEventListener('pagehide',hide);
+  window.addEventListener('pageshow',event=>{ if (event.persisted) resume(); });
+  window.addEventListener('offline',()=>{
+    epoch++;
+    reset('已离线','请恢复网络后刷新状态。离线时无法确认操作。','no');
+    updateControls();
+  });
+  window.addEventListener('online',resume);
+  setInterval(count,250);
+  function start() {
+    const ticket = /^#ticket=([a-f0-9]{64})$/.exec(location.hash);
+    if (location.hash) history.replaceState(null,'',location.pathname);
+    if (ticket) run('pair',ticket[1]);
+    else run();
+  }
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Local HTTP bridge and offline tests. Install Hermes and MLX-Audio separately.
+aiohttp>=3.11,<4
+multidict>=6,<7
+psutil>=6,<8
+PyYAML>=6,<7
+python-dotenv>=1,<2

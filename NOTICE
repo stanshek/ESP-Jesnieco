@@ -1,0 +1,36 @@
+Jesnieco • Licensing and provenance / 许可与来源
+
+Jesnieco is a source-available personal project. The original bridge, project
+scripts, guides, simulator illustrations and seed-spirit artwork are provided
+under LICENSE, except where a separate notice applies. A commercial product
+or redistribution that includes those materials needs prior written permission.
+
+Jesnieco 为源码可见的个人项目。除另有声明的内容外，原创桥接程序、项目脚本、
+指南、模拟器插图与精灵美术资源遵循 LICENSE。包含这些材料的商业产品或再分发
+须事先取得书面许可。
+
+• Files with an SPDX-License-Identifier of Apache-2.0 in firmware/ and checks/
+  are Apache-2.0 files. See LICENSES/Apache-2.0.txt. The personal-use license
+  does not restrict separate reuse of these files, including commercial use
+  or redistribution in compliance with their license.
+  firmware/ 和 checks/ 中标有 Apache-2.0 的文件继续按该许可使用。个人使用许可
+  不限制按 Apache-2.0 单独商用或再分发这些文件。
+
+• The firmware derives from the ESP-Mosaico Hello World project template.
+  Upstream scaffolding, configuration and interfaces retain their original
+  terms. No ownership of the upstream framework is claimed. ESP-Mosaico Vibe,
+  ESP-IDF, ESP-Iris, the BSP, Hermes, MLX, linked applications, downloaded
+  dependencies and model weights are separate projects. Obtain them from
+  their respective maintainers and check their applicable terms.
+  固件基于 ESP-Mosaico Hello World 模板。上游模板、配置、接口沿用各自原有条款。
+  框架、依赖、外部应用和模型由使用者自行获取，并遵守各自的授权。
+
+• Fonts in firmware/components/app_hello/ui/fonts/
+  DejaVu Sans and DejaVu Sans Bold — see LICENSE in that directory.
+  Noto Sans CJK SC Regular — © 2014-2021 Adobe (http://www.adobe.com/).
+  See OFL-NotoSansCJKsc.txt in that directory for the SIL Open Font License 1.1.
+  字体版权与许可见上述字体目录。
+
+No third-party sponsorship or endorsement is implied. Any separate grant
+from a rights holder and any rights under applicable law remain unaffected.
+本项目未声称受到第三方赞助或背书，不影响独立授权或法定权利。

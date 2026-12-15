@@ -1,0 +1,73 @@
+Jesnieco Personal Noncommercial License 1.0
+Copyright © 2026 Jesnieco contributors
+
+1. Scope
+This license covers the original Jesnieco code, documentation and artwork
+in this repository for which the rights holders offer this license (the
+"Materials"). It does not cover files marked with another license, upstream
+material, third-party fonts, or separately acquired software or models.
+See NOTICE. Those rights and any rights granted independently remain intact.
+
+2. Personal use
+An individual may download, study, copy privately, locally modify, compile
+and run the Materials on devices they control for personal, noncommercial
+purposes. Private backups and installation on the individual's own devices
+are allowed. Keep copyright, attribution and license notices with copies
+and identify any changes in modified copies.
+
+3. Uses that require prior written permission from the rights holders
+No other rights in the Materials are granted. In particular, you may not
+  • use the Materials or modified versions for commercial purposes, including
+    in a business's internal operations, paid work, revenue-generating
+    services, products for sale or commercial demonstrations
+  • publish, redistribute, sublicense, sell, rent, share or otherwise supply
+    the Materials or modified versions to others, including as source,
+    compiled firmware, preinstalled devices, mirrors or repackaged downloads
+  • misrepresent authorship or claim official endorsement of a modified version.
+Sharing a link to the original repository is welcome. No trademark license
+is granted. All rights not expressly granted are reserved.
+
+4. Platform and statutory rights
+These terms do not limit rights required by applicable law, rights already
+granted, or permissions granted under GitHub's Terms of Service, including
+GitHub's hosting rights and users' ability to view and fork public repositories
+on GitHub. Such a fork does not itself grant additional rights elsewhere.
+
+5. Termination and warranty
+Your permission under this license ends automatically if you breach its
+conditions. To the extent permitted by law, the Materials are provided
+"as is", without warranties of any kind. To that extent, the rights holders
+and contributors disclaim liability for damages arising from their use.
+
+The English text governs in case of differences with the translation below.
+
+Jesnieco 个人非商业使用许可 1.0
+版权所有 © 2026 Jesnieco 贡献者
+
+一、范围
+本许可适用于权利人以本许可授权的 Jesnieco 原创代码、文档和美术资源（下称“许可材料”）。
+单独标明其他许可的文件、上游内容、第三方字体以及另行取得的软件或模型不受本许可约束。
+详见 NOTICE。这些内容的原有权利和其他独立授权继续有效。
+
+二、个人使用
+自然人可出于个人非商业目的，下载、学习、私下复制、在本地修改、编译，并在本人控制的设备上
+运行许可材料。可以自行备份并安装到自己的设备上。副本须保留版权、署名及许可声明，并在修改
+过的副本中注明改动。
+
+三、须事先取得权利人书面许可的用途
+本许可未授予其他权利。尤其禁止下列行为。
+  • 将许可材料或其修改版用于商业目的，包括企业内部经营、付费项目、营利服务、销售产品或商业演示。
+  • 发布、再分发、再许可、销售、出租、分享或以其他方式向他人提供许可材料或其修改版，
+    包括源码、编译固件、预装设备、镜像和重新打包的下载。
+  • 冒认作者，或声称修改版获得官方背书。
+欢迎分享原仓库链接。本许可不授予商标权。未明确授予的权利均予保留。
+
+四、平台与法定权利
+本许可不限制适用法律保障的权利、既有授权或 GitHub 服务条款已授予的权限，包括 GitHub
+托管内容及用户在 GitHub 站内查看、Fork 公开仓库的权限。站内 Fork 本身不额外授予站外使用权。
+
+五、终止及免责声明
+违反本许可条件时，本许可授予的权限自动终止。在法律允许的范围内，许可材料按现状提供，
+不作任何担保，权利人和贡献者不对使用许可材料造成的损害承担责任。
+
+中英文如有歧义，以英文为准。
